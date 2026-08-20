@@ -314,6 +314,9 @@ void Pipsolar::handle_poll_response_(ENUMPollingCommand polling_command, const c
     case POLLING_QMUCHGCR:
       handle_qmuchgcr_(message);
       break;
+    case POLLING_QDOP:
+      handle_qdop_(message);
+      break;
     default:
       break;
   }
@@ -1057,6 +1060,92 @@ void Pipsolar::handle_qmchgcr_(const char *message) {
 void Pipsolar::handle_qmuchgcr_(const char *message) {
   if (this->last_qmuchgcr_) {
     this->last_qmuchgcr_->publish_state(message);
+  }
+}
+
+void Pipsolar::handle_qdop_(const char *message) {
+  if (this->last_qdop_) {
+    this->last_qdop_->publish_state(message);
+  }
+
+  size_t pos = 0;
+  this->skip_start_(message, &pos);
+
+  auto parse_binary_field = [](const std::string &field, int32_t false_value,
+                               int32_t true_value) -> esphome::optional<bool> {
+    auto value = parse_number<int32_t>(field);
+    if (!value.has_value()) {
+      return {};
+    }
+    if (value.value() == false_value) {
+      return false;
+    }
+    if (value.value() == true_value) {
+      return true;
+    }
+    return {};
+  };
+
+  this->publish_binary_sensor_(parse_binary_field(this->read_field_(message, &pos), 0, 1),
+                               this->second_output_relay_status_);
+  this->publish_binary_sensor_(parse_binary_field(this->read_field_(message, &pos), 2, 3),
+                               this->second_output_relay_maybe_status_);
+
+  auto communication = parse_number<int32_t>(this->read_field_(message, &pos));
+  esphome::optional<bool> communication_ok;
+  if (communication.has_value() && communication.value() >= 0 && communication.value() <= 2) {
+    communication_ok = communication.value() == 0;
+  }
+  this->publish_binary_sensor_(communication_ok, this->second_output_relay_communication_status_);
+
+  this->publish_binary_sensor_(parse_binary_field(this->read_field_(message, &pos), 0, 1),
+                               this->second_output_relay_over_current_protection_);
+  this->read_float_sensor_(message, &pos, this->second_output_current_);
+
+  std::string battery_voltage_turn_off = this->read_field_(message, &pos);
+  if (this->second_output_battery_voltage_turn_off_) {
+    this->second_output_battery_voltage_turn_off_->publish_state(
+        parse_number<float>(battery_voltage_turn_off).value_or(NAN));
+  }
+  if (this->second_output_battery_voltage_turn_off_select_) {
+    this->second_output_battery_voltage_turn_off_select_->map_and_publish(battery_voltage_turn_off);
+  }
+
+  std::string battery_discharge_time_turn_off = this->read_field_(message, &pos);
+  if (this->second_output_battery_discharge_time_turn_off_) {
+    auto value = parse_number<int32_t>(battery_discharge_time_turn_off);
+    this->second_output_battery_discharge_time_turn_off_->publish_state(value.has_value() ? value.value() : NAN);
+  }
+  if (this->second_output_battery_discharge_time_turn_off_select_) {
+    this->second_output_battery_discharge_time_turn_off_select_->map_and_publish(battery_discharge_time_turn_off);
+  }
+
+  this->read_int_sensor_(message, &pos, this->second_output_current_limit_turn_off_);
+  this->read_int_sensor_(message, &pos, this->second_output_battery_recharge_capacity_);
+  this->read_int_sensor_(message, &pos, this->second_output_battery_redischarge_capacity_);
+  this->read_int_sensor_(message, &pos, this->second_output_battery_under_capacity_);
+
+  std::string battery_capacity_turn_off = this->read_field_(message, &pos);
+  if (this->second_output_battery_capacity_turn_off_) {
+    auto value = parse_number<int32_t>(battery_capacity_turn_off);
+    this->second_output_battery_capacity_turn_off_->publish_state(value.has_value() ? value.value() : NAN);
+  }
+  if (this->second_output_battery_capacity_turn_off_select_) {
+    this->second_output_battery_capacity_turn_off_select_->map_and_publish(battery_capacity_turn_off);
+  }
+
+  std::string time_interval_turn_on = this->read_field_(message, &pos);
+  if (this->second_output_time_interval_turn_on_) {
+    auto value = parse_number<int32_t>(time_interval_turn_on);
+    this->second_output_time_interval_turn_on_->publish_state(value.has_value() ? value.value() : NAN);
+  }
+  std::string time_interval_turn_off = this->read_field_(message, &pos);
+  if (this->second_output_time_interval_turn_off_) {
+    auto value = parse_number<int32_t>(time_interval_turn_off);
+    this->second_output_time_interval_turn_off_->publish_state(value.has_value() ? value.value() : NAN);
+  }
+  if (this->second_output_time_interval_select_) {
+    this->second_output_time_interval_select_->map_and_publish(time_interval_turn_on + " " + time_interval_turn_off);
   }
 }
 

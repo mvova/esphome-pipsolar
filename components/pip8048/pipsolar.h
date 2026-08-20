@@ -31,6 +31,7 @@ enum ENUMPollingCommand {
   POLLING_QPGS0 = 13,
   POLLING_Q1 = 14,
   POLLING_QBMS = 15,
+  POLLING_QDOP = 16,
 };
 struct PollingCommand {
   uint8_t *command;
@@ -68,6 +69,12 @@ struct QFLAGValues {
   PIPSOLAR_ENTITY_(binary_sensor::BinarySensor, name, polling_command)
 #define PIPSOLAR_TEXT_SENSOR(name, polling_command) PIPSOLAR_ENTITY_(text_sensor::TextSensor, name, polling_command)
 #define PIPSOLAR_SELECT(name, polling_command) PIPSOLAR_ENTITY_(PipsolarSelect, name, polling_command)
+#define PIPSOLAR_SELECT_NO_POLL(name) \
+ protected: \
+  PipsolarSelect *name##_{}; /* NOLINT */ \
+\
+ public: \
+  void set_##name(PipsolarSelect *name) { this->name##_ = name; } /* NOLINT */
 
 class Pipsolar : public uart::UARTDevice, public PollingComponent {
   // QPIGS values
@@ -251,6 +258,23 @@ class Pipsolar : public uart::UARTDevice, public PollingComponent {
   PIPSOLAR_TEXT_SENSOR(last_q1, Q1)
   PIPSOLAR_TEXT_SENSOR(last_qbms, QBMS)
 
+  // QDOP values (second output relay)
+  PIPSOLAR_BINARY_SENSOR(second_output_relay_status, QDOP)
+  PIPSOLAR_BINARY_SENSOR(second_output_relay_maybe_status, QDOP)
+  PIPSOLAR_BINARY_SENSOR(second_output_relay_communication_status, QDOP)
+  PIPSOLAR_BINARY_SENSOR(second_output_relay_over_current_protection, QDOP)
+  PIPSOLAR_SENSOR(second_output_current, QDOP)
+  PIPSOLAR_SENSOR(second_output_battery_voltage_turn_off, QDOP)
+  PIPSOLAR_SENSOR(second_output_battery_discharge_time_turn_off, QDOP)
+  PIPSOLAR_SENSOR(second_output_current_limit_turn_off, QDOP)
+  PIPSOLAR_SENSOR(second_output_battery_recharge_capacity, QDOP)
+  PIPSOLAR_SENSOR(second_output_battery_redischarge_capacity, QDOP)
+  PIPSOLAR_SENSOR(second_output_battery_under_capacity, QDOP)
+  PIPSOLAR_SENSOR(second_output_battery_capacity_turn_off, QDOP)
+  PIPSOLAR_SENSOR(second_output_time_interval_turn_on, QDOP)
+  PIPSOLAR_SENSOR(second_output_time_interval_turn_off, QDOP)
+  PIPSOLAR_TEXT_SENSOR(last_qdop, QDOP)
+
   PIPSOLAR_TEXT_SENSOR(inverter_date, QT)
   PIPSOLAR_TEXT_SENSOR(inverter_time, QT)
 
@@ -289,6 +313,12 @@ class Pipsolar : public uart::UARTDevice, public PollingComponent {
   PIPSOLAR_SELECT(battery_max_bulk_charging_time_select, QPIRI)
   PIPSOLAR_SELECT(max_discharging_current_select, QPIRI)
   PIPSOLAR_SELECT(bms_values_select, QBMS)
+  // PTOPE control does not enable QDOP polling; QDOP-backed entities do that explicitly.
+  PIPSOLAR_SELECT_NO_POLL(second_output_relay_control_select)
+  PIPSOLAR_SELECT(second_output_battery_voltage_turn_off_select, QDOP)
+  PIPSOLAR_SELECT(second_output_battery_capacity_turn_off_select, QDOP)
+  PIPSOLAR_SELECT(second_output_battery_discharge_time_turn_off_select, QDOP)
+  PIPSOLAR_SELECT(second_output_time_interval_select, QDOP)
 
   PIPSOLAR_SWITCH(output_source_priority_utility_switch, QPIRI)
   PIPSOLAR_SWITCH(output_source_priority_solar_switch, QPIRI)
@@ -317,7 +347,7 @@ class Pipsolar : public uart::UARTDevice, public PollingComponent {
   static const size_t PIPSOLAR_READ_BUFFER_LENGTH = 130;  // maximum supported answer length
   static const size_t COMMAND_QUEUE_LENGTH = 10;
   static const size_t COMMAND_TIMEOUT = 5000;
-  static const size_t POLLING_COMMANDS_MAX = 16;
+  static const size_t POLLING_COMMANDS_MAX = 17;
   void add_polling_command_(const char *command, ENUMPollingCommand polling_command);
   void empty_uart_buffer_();
   uint8_t check_incoming_crc_();
@@ -345,6 +375,7 @@ class Pipsolar : public uart::UARTDevice, public PollingComponent {
   void handle_qlt_(const char *message);
   void handle_qmchgcr_(const char *message);
   void handle_qmuchgcr_(const char *message);
+  void handle_qdop_(const char *message);
 
   void skip_start_(const char *message, size_t *pos);
   void skip_field_(const char *message, size_t *pos);
@@ -385,3 +416,4 @@ class Pipsolar : public uart::UARTDevice, public PollingComponent {
 #undef PIPSOLAR_BINARY_SENSOR
 #undef PIPSOLAR_TEXT_SENSOR
 #undef PIPSOLAR_SELECT
+#undef PIPSOLAR_SELECT_NO_POLL

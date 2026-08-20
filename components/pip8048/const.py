@@ -1,2 +1,9 @@
 CONF_CHARGER_SOURCE_PRIORITY = "charger_source_priority"
 CONF_OUTPUT_SOURCE_PRIORITY = "output_source_priority"
+CONF_SECOND_OUTPUT_BATTERY_CAPACITY_TURN_OFF = "second_output_battery_capacity_turn_off"
+CONF_SECOND_OUTPUT_BATTERY_DISCHARGE_TIME_TURN_OFF = (
+    "second_output_battery_discharge_time_turn_off"
+)
+CONF_SECOND_OUTPUT_BATTERY_VOLTAGE_TURN_OFF = "second_output_battery_voltage_turn_off"
+CONF_SECOND_OUTPUT_RELAY_CONTROL = "second_output_relay_control"
+CONF_SECOND_OUTPUT_TIME_INTERVAL = "second_output_time_interval"

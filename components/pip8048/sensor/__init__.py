@@ -18,9 +18,11 @@ from esphome.const import (
     ICON_FLASH,
     ICON_GAUGE,
     STATE_CLASS_MEASUREMENT,
+    STATE_CLASS_TOTAL_INCREASING,
     UNIT_AMPERE,
     UNIT_CELSIUS,
     UNIT_HERTZ,
+    UNIT_HOUR,
     UNIT_MINUTE,
     UNIT_PERCENT,
     UNIT_SECOND,
@@ -31,7 +33,13 @@ from esphome.const import (
 )
 
 from .. import CONF_PIPSOLAR_ID, PIPSOLAR_COMPONENT_SCHEMA
-from ..const import CONF_CHARGER_SOURCE_PRIORITY, CONF_OUTPUT_SOURCE_PRIORITY
+from ..const import (
+    CONF_CHARGER_SOURCE_PRIORITY,
+    CONF_OUTPUT_SOURCE_PRIORITY,
+    CONF_SECOND_OUTPUT_BATTERY_CAPACITY_TURN_OFF,
+    CONF_SECOND_OUTPUT_BATTERY_DISCHARGE_TIME_TURN_OFF,
+    CONF_SECOND_OUTPUT_BATTERY_VOLTAGE_TURN_OFF,
+)
 
 DEPENDENCIES = ["uart"]
 
@@ -97,6 +105,17 @@ CONF_MAX_DISCHARGING_CURRENT = "max_discharging_current"
 
 CONF_TOTAL_PV_GENERATED_ENERGY = "total_pv_generated_energy"
 CONF_TOTAL_OUTPUT_LOAD_ENERGY = "total_output_load_energy"
+
+# QDOP sensors
+CONF_SECOND_OUTPUT_CURRENT = "second_output_current"
+CONF_SECOND_OUTPUT_CURRENT_LIMIT_TURN_OFF = "second_output_current_limit_turn_off"
+CONF_SECOND_OUTPUT_BATTERY_RECHARGE_CAPACITY = "second_output_battery_recharge_capacity"
+CONF_SECOND_OUTPUT_BATTERY_REDISCHARGE_CAPACITY = (
+    "second_output_battery_redischarge_capacity"
+)
+CONF_SECOND_OUTPUT_BATTERY_UNDER_CAPACITY = "second_output_battery_under_capacity"
+CONF_SECOND_OUTPUT_TIME_INTERVAL_TURN_ON = "second_output_time_interval_turn_on"
+CONF_SECOND_OUTPUT_TIME_INTERVAL_TURN_OFF = "second_output_time_interval_turn_off"
 
 CONF_SERIAL_NUMBER_0 = "serial_number_0"
 CONF_FAULT_CODE_0 = "fault_code_0"
@@ -422,12 +441,68 @@ TYPES = {
         unit_of_measurement=UNIT_WATT_HOURS,
         accuracy_decimals=0,
         device_class=DEVICE_CLASS_ENERGY,
-        state_class=STATE_CLASS_MEASUREMENT,
+        state_class=STATE_CLASS_TOTAL_INCREASING,
     ),
     CONF_TOTAL_OUTPUT_LOAD_ENERGY: sensor.sensor_schema(
         unit_of_measurement=UNIT_WATT_HOURS,
         accuracy_decimals=0,
         device_class=DEVICE_CLASS_ENERGY,
+        state_class=STATE_CLASS_MEASUREMENT,
+    ),
+    CONF_SECOND_OUTPUT_CURRENT: sensor.sensor_schema(
+        unit_of_measurement=UNIT_AMPERE,
+        accuracy_decimals=1,
+        device_class=DEVICE_CLASS_CURRENT,
+        state_class=STATE_CLASS_MEASUREMENT,
+    ),
+    CONF_SECOND_OUTPUT_BATTERY_VOLTAGE_TURN_OFF: sensor.sensor_schema(
+        unit_of_measurement=UNIT_VOLT,
+        accuracy_decimals=1,
+        device_class=DEVICE_CLASS_VOLTAGE,
+        state_class=STATE_CLASS_MEASUREMENT,
+    ),
+    CONF_SECOND_OUTPUT_BATTERY_DISCHARGE_TIME_TURN_OFF: sensor.sensor_schema(
+        unit_of_measurement=UNIT_MINUTE,
+        accuracy_decimals=0,
+        device_class=DEVICE_CLASS_DURATION,
+        state_class=STATE_CLASS_MEASUREMENT,
+    ),
+    CONF_SECOND_OUTPUT_CURRENT_LIMIT_TURN_OFF: sensor.sensor_schema(
+        unit_of_measurement=UNIT_AMPERE,
+        accuracy_decimals=0,
+        device_class=DEVICE_CLASS_CURRENT,
+        state_class=STATE_CLASS_MEASUREMENT,
+    ),
+    CONF_SECOND_OUTPUT_BATTERY_RECHARGE_CAPACITY: sensor.sensor_schema(
+        unit_of_measurement=UNIT_PERCENT,
+        accuracy_decimals=0,
+        state_class=STATE_CLASS_MEASUREMENT,
+    ),
+    CONF_SECOND_OUTPUT_BATTERY_REDISCHARGE_CAPACITY: sensor.sensor_schema(
+        unit_of_measurement=UNIT_PERCENT,
+        accuracy_decimals=0,
+        state_class=STATE_CLASS_MEASUREMENT,
+    ),
+    CONF_SECOND_OUTPUT_BATTERY_UNDER_CAPACITY: sensor.sensor_schema(
+        unit_of_measurement=UNIT_PERCENT,
+        accuracy_decimals=0,
+        state_class=STATE_CLASS_MEASUREMENT,
+    ),
+    CONF_SECOND_OUTPUT_BATTERY_CAPACITY_TURN_OFF: sensor.sensor_schema(
+        unit_of_measurement=UNIT_PERCENT,
+        accuracy_decimals=0,
+        state_class=STATE_CLASS_MEASUREMENT,
+    ),
+    CONF_SECOND_OUTPUT_TIME_INTERVAL_TURN_ON: sensor.sensor_schema(
+        unit_of_measurement=UNIT_HOUR,
+        accuracy_decimals=0,
+        device_class=DEVICE_CLASS_DURATION,
+        state_class=STATE_CLASS_MEASUREMENT,
+    ),
+    CONF_SECOND_OUTPUT_TIME_INTERVAL_TURN_OFF: sensor.sensor_schema(
+        unit_of_measurement=UNIT_HOUR,
+        accuracy_decimals=0,
+        device_class=DEVICE_CLASS_DURATION,
         state_class=STATE_CLASS_MEASUREMENT,
     ),
     CONF_SERIAL_NUMBER_0: sensor.sensor_schema(

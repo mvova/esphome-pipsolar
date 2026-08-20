@@ -1,10 +1,18 @@
 import esphome.codegen as cg
 from esphome.components import select
 import esphome.config_validation as cv
-from esphome.const import CONF_ID
+from esphome.const import CONF_ID, CONF_OPTIMISTIC
 
 from .. import CONF_PIPSOLAR_ID, PIPSOLAR_COMPONENT_SCHEMA, pipsolar_ns
-from ..const import CONF_CHARGER_SOURCE_PRIORITY, CONF_OUTPUT_SOURCE_PRIORITY
+from ..const import (
+    CONF_CHARGER_SOURCE_PRIORITY,
+    CONF_OUTPUT_SOURCE_PRIORITY,
+    CONF_SECOND_OUTPUT_BATTERY_CAPACITY_TURN_OFF,
+    CONF_SECOND_OUTPUT_BATTERY_DISCHARGE_TIME_TURN_OFF,
+    CONF_SECOND_OUTPUT_BATTERY_VOLTAGE_TURN_OFF,
+    CONF_SECOND_OUTPUT_RELAY_CONTROL,
+    CONF_SECOND_OUTPUT_TIME_INTERVAL,
+)
 
 DEPENDENCIES = ["uart"]
 
@@ -56,18 +64,32 @@ TYPES = {
     CONF_BATTERY_MAX_BULK_CHARGING_TIME: ("PCVT240", None),
     CONF_MAX_DISCHARGING_CURRENT: ("PBATMAXDISC000", None),
     CONF_BMS_VALUES: ("PBMS1 100 0 1 1 560 560 480 500 500", None),
+    CONF_SECOND_OUTPUT_RELAY_CONTROL: ("PTOPE0", None),
+    CONF_SECOND_OUTPUT_BATTERY_VOLTAGE_TURN_OFF: ("PTOPV42.0", None),
+    CONF_SECOND_OUTPUT_BATTERY_CAPACITY_TURN_OFF: ("PTOPVC020", None),
+    CONF_SECOND_OUTPUT_BATTERY_DISCHARGE_TIME_TURN_OFF: ("PTOPD999", None),
+    CONF_SECOND_OUTPUT_TIME_INTERVAL: ("PTOPS00 23", None),
 }
 
-PIPSELECT_SCHEMA = cv.COMPONENT_SCHEMA.extend(
-    {
-        cv.GenerateID(): cv.declare_id(PipsolarSelect),
-        cv.Optional(CONF_OPTIONSMAP): ensure_option_map(),
-        cv.Optional(CONF_STATUSMAP): ensure_option_map(),
-    }
-).extend(select.select_schema(PipsolarSelect))
+
+def pipsolar_select_schema(default_optimistic=False):
+    return cv.COMPONENT_SCHEMA.extend(
+        {
+            cv.GenerateID(): cv.declare_id(PipsolarSelect),
+            cv.Required(CONF_OPTIONSMAP): ensure_option_map(),
+            cv.Optional(CONF_STATUSMAP): ensure_option_map(),
+            cv.Optional(CONF_OPTIMISTIC, default=default_optimistic): cv.boolean,
+        }
+    ).extend(select.select_schema(PipsolarSelect))
+
 
 CONFIG_SCHEMA = PIPSOLAR_COMPONENT_SCHEMA.extend(
-    {cv.Optional(type): PIPSELECT_SCHEMA for type in TYPES}
+    {
+        cv.Optional(type): pipsolar_select_schema(
+            default_optimistic=type == CONF_SECOND_OUTPUT_RELAY_CONTROL
+        )
+        for type in TYPES
+    }
 )
 
 
@@ -83,6 +105,7 @@ async def to_code(config):
             await select.register_select(var, conf, options=list(options_map.keys()))
             cg.add(getattr(paren, f"set_{type}_select")(var))
             cg.add(var.set_parent(paren))
+            cg.add(var.set_optimistic(conf[CONF_OPTIMISTIC]))
             for mappingkey in options_map:
                 cg.add(var.add_mapping(mappingkey, options_map[mappingkey]))
             if CONF_STATUSMAP in conf:

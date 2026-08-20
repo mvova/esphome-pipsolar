@@ -5,7 +5,11 @@ import esphome.config_validation as cv
 from esphome.const import CONF_ID, CONF_VALUE
 
 from .. import CONF_PIPSOLAR_ID, PIPSOLAR_COMPONENT_SCHEMA, pipsolar_ns
-from ..const import CONF_CHARGER_SOURCE_PRIORITY, CONF_OUTPUT_SOURCE_PRIORITY
+from ..const import (
+    CONF_CHARGER_SOURCE_PRIORITY,
+    CONF_OUTPUT_SOURCE_PRIORITY,
+    CONF_SECOND_OUTPUT_RELAY_CONTROL,
+)
 
 DEPENDENCIES = ["pip8048"]
 
@@ -91,6 +95,7 @@ TYPES = {
         [0, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58],
         "PBDV%02.1f",
     ),
+    CONF_SECOND_OUTPUT_RELAY_CONTROL: ([0, 1, 2, 3], "PTOPE%01.0f"),
 }
 
 CONFIG_SCHEMA = PIPSOLAR_COMPONENT_SCHEMA.extend(

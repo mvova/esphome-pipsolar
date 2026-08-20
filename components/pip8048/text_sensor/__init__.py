@@ -23,6 +23,7 @@ CONF_LAST_QMCHGCR = "last_qmchgcr"
 CONF_LAST_QMUCHGCR = "last_qmuchgcr"
 CONF_LAST_Q1 = "last_q1"
 CONF_LAST_QBMS = "last_qbms"
+CONF_LAST_QDOP = "last_qdop"
 CONF_INVERTER_DATE = "inverter_date"
 CONF_INVERTER_TIME = "inverter_time"
 CONF_OPERATION_LOGIC = "operation_logic"
@@ -47,6 +48,7 @@ TYPES = [
     CONF_LAST_QMUCHGCR,
     CONF_LAST_Q1,
     CONF_LAST_QBMS,
+    CONF_LAST_QDOP,
     CONF_INVERTER_DATE,
     CONF_INVERTER_TIME,
     CONF_OPERATION_LOGIC,

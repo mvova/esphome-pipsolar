@@ -7,8 +7,14 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from esphome.const import CONF_BATTERY_VOLTAGE, CONF_BUS_VOLTAGE  # noqa: E402
 
-from components.pip8048 import binary_sensor, sensor  # noqa: E402
-from components.pip8048.const import CONF_OUTPUT_SOURCE_PRIORITY  # noqa: E402
+from components.pip8048 import binary_sensor, select, sensor  # noqa: E402
+from components.pip8048.const import (  # noqa: E402
+    CONF_OUTPUT_SOURCE_PRIORITY,
+    CONF_SECOND_OUTPUT_BATTERY_CAPACITY_TURN_OFF,
+    CONF_SECOND_OUTPUT_BATTERY_DISCHARGE_TIME_TURN_OFF,
+    CONF_SECOND_OUTPUT_BATTERY_VOLTAGE_TURN_OFF,
+    CONF_SECOND_OUTPUT_TIME_INTERVAL,
+)
 
 
 class TestSensorTypes:
@@ -115,7 +121,7 @@ class TestSensorTypes:
         assert sensor.CONF_SYNC_FREQUENCY in sensor.TYPES
 
     def test_sensor_types_count(self):
-        assert len(sensor.TYPES) == 90
+        assert len(sensor.TYPES) == 100
 
 
 class TestBinarySensorTypes:
@@ -178,7 +184,7 @@ class TestBinarySensorTypes:
         assert binary_sensor.CONF_PARALLEL_WARNING in binary_sensor.TYPES
 
     def test_binary_sensor_types_count(self):
-        assert len(binary_sensor.TYPES) == 71
+        assert len(binary_sensor.TYPES) == 75
 
     def test_binary_sensor_values_are_strings(self):
         for key in binary_sensor.TYPES:
@@ -186,6 +192,14 @@ class TestBinarySensorTypes:
 
     def test_binary_sensor_values_unique(self):
         assert len(binary_sensor.TYPES) == len(set(binary_sensor.TYPES))
+
+
+class TestSelectTypes:
+    def test_qdop_programmable_output_selects_present(self):
+        assert CONF_SECOND_OUTPUT_BATTERY_VOLTAGE_TURN_OFF in select.TYPES
+        assert CONF_SECOND_OUTPUT_BATTERY_CAPACITY_TURN_OFF in select.TYPES
+        assert CONF_SECOND_OUTPUT_BATTERY_DISCHARGE_TIME_TURN_OFF in select.TYPES
+        assert CONF_SECOND_OUTPUT_TIME_INTERVAL in select.TYPES
 
 
 # ── pi18 component ────────────────────────────────────────────────────────────

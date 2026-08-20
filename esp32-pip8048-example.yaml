@@ -174,6 +174,28 @@ sensor:
     total_pv_generated_energy:
       name: "total pv generated energy"
 
+    # QDOP (optional; remove this block if the inverter does not support QDOP)
+    second_output_current:
+      name: "second output current"
+    second_output_battery_voltage_turn_off:
+      name: "second output battery voltage turn off"
+    second_output_battery_discharge_time_turn_off:
+      name: "second output battery discharge time turn off"
+    second_output_current_limit_turn_off:
+      name: "second output current limit turn off"
+    second_output_battery_recharge_capacity:
+      name: "second output battery recharge capacity"
+    second_output_battery_redischarge_capacity:
+      name: "second output battery redischarge capacity"
+    second_output_battery_under_capacity:
+      name: "second output battery under capacity"
+    second_output_battery_capacity_turn_off:
+      name: "second output battery capacity turn off"
+    second_output_time_interval_turn_on:
+      name: "second output time interval turn on"
+    second_output_time_interval_turn_off:
+      name: "second output time interval turn off"
+
     # QLT
     total_output_load_energy:
       name: "total output load energy"
@@ -285,6 +307,8 @@ text_sensor:
       name: "last qpgs0"
     last_qet:
       name: "last qet"
+    last_qdop:
+      name: "last qdop"
     last_qlt:
       name: "last qlt"
     last_qmchgcr:
@@ -353,6 +377,15 @@ binary_sensor:
       name: "discharge with standby onoff"
     charge_onoff:
       name: "charge onoff"
+    # QDOP (optional; remove this block if the inverter does not support QDOP)
+    second_output_relay_status:
+      name: "second output relay status"
+    second_output_relay_maybe_status:
+      name: "second output relay maybe status"
+    second_output_relay_communication_status:
+      name: "second output relay communication status"
+    second_output_relay_over_current_protection:
+      name: "second output relay over current protection"
     solar_feed_to_grid_status:
       name: "solar feed to grid status"
     # QPGS0
@@ -405,6 +438,61 @@ select:
         "1": "Solar first"
         "2": "Solar and utility"
         "3": "Solar charging only"
+    # PTOPE is write-only and does not enable QDOP polling.
+    second_output_relay_control:
+      name: "second output relay control"
+      optimistic: true
+      optionsmap:
+        "Must Off": "PTOPE0"
+        "Must On": "PTOPE1"
+        "Maybe Off": "PTOPE2"
+        "Maybe On": "PTOPE3"
+    second_output_battery_voltage_turn_off:
+      name: "second output battery voltage turn off setting"
+      optionsmap:
+        "42.0V": "PTOPV42.0"
+        "44.0V": "PTOPV44.0"
+        "44.5V": "PTOPV44.5"
+        "46.0V": "PTOPV46.0"
+      statusmap:
+        "42.0": "42.0V"
+        "44.0": "44.0V"
+        "44.5": "44.5V"
+        "46.0": "46.0V"
+    second_output_battery_capacity_turn_off:
+      name: "second output battery capacity turn off setting"
+      optionsmap:
+        "10%": "PTOPVC010"
+        "20%": "PTOPVC020"
+        "30%": "PTOPVC030"
+        "40%": "PTOPVC040"
+      statusmap:
+        "010": "10%"
+        "020": "20%"
+        "030": "30%"
+        "040": "40%"
+    second_output_battery_discharge_time_turn_off:
+      name: "second output battery discharge time turn off setting"
+      optionsmap:
+        "Disabled": "PTOPD999"
+        "60min": "PTOPD060"
+        "120min": "PTOPD120"
+        "240min": "PTOPD240"
+      statusmap:
+        "999": "Disabled"
+        "060": "60min"
+        "120": "120min"
+        "240": "240min"
+    second_output_time_interval:
+      name: "second output time interval setting"
+      optionsmap:
+        "All day": "PTOPS00 23"
+        "08:00-17:00": "PTOPS08 17"
+        "12:00-23:00": "PTOPS12 23"
+      statusmap:
+        "00 23": "All day"
+        "08 17": "08:00-17:00"
+        "12 23": "12:00-23:00"
     current_max_ac_charging_current:
       name: "current max ac charging current"
       optionsmap:
@@ -633,3 +721,7 @@ output:
     pipsolar_id: inverter0
     battery_bulk_voltage:
       id: inverter0_battery_bulk_voltage_out
+  - platform: pip8048
+    pipsolar_id: inverter0
+    second_output_relay_control:
+      id: inverter0_second_output_relay_control_out
